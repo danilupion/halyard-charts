@@ -1,26 +1,11 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   // slango's shared base (renovate/base.json5): config:best-practices, the 3-day
-  // supply-chain delay, OSV alerts, and timestamp-optional for the registries that
-  // publish no release timestamps (lscr.io and ghcr.io among them).
+  // supply-chain delay, OSV alerts, timestamp-optional for the registries that
+  // publish no release timestamps (lscr.io and ghcr.io among them), and image digest
+  // updates as one "docker digests" PR with no delay (they carry no timestamp).
   extends: ["github>danilupion/slango//renovate/base.json5"],
   packageRules: [
-    {
-      matchDatasources: ["docker"],
-      matchUpdateTypes: ["digest"],
-      groupName: "docker digests",
-    },
-    {
-      // A digest is not a release and carries no timestamp, so minimumReleaseAge can
-      // never be satisfied for one. Under the default timestamp-required behaviour such
-      // updates are held as permanently-pending on renovate/stability-days; under
-      // timestamp-optional they proceed but log a repo-problem WARN. Drop age gating for
-      // digests entirely (it is meaningless for them) so every registry behaves the same
-      // and the grouped "docker digests" branch is never wedged by a stuck member.
-      matchUpdateTypes: ['digest'],
-      minimumReleaseAge: null,
-      prCreation: 'not-pending',
-    },
     {
       matchDatasources: [
         'docker',
