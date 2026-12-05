@@ -86,7 +86,8 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: kubectl
-          image: bitnami/kubectl:latest
+          image: "{{ .Values.nodeLabels.image.repository }}:{{ .Values.nodeLabels.image.tag }}"
+          imagePullPolicy: {{ .Values.nodeLabels.image.pullPolicy }}
           command:
             - /bin/sh
             - -c
