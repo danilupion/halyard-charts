@@ -27,7 +27,7 @@ auth:
 image:
   registry: docker.io
   repository: mongo
-  tag: "9.0.8@sha256:1444adda2e4b8d6a0d7f242a625d834a78d6e3aa6e4ed1b0b4c2dab2318c5e3d"
+  tag: "9.0.8@sha256:f3ab7aaf2a3e69494655e418eb450569a0bb6a1a913c3dc624245a0000bfaf4b"
   pullPolicy: IfNotPresent
 
 # Image pull secrets for private registries
