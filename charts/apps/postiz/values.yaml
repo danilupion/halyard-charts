@@ -211,7 +211,7 @@ temporal:
     image:
       registry: docker.io
       repository: postgres
-      tag: "19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f"
+      tag: "19.0-alpine@sha256:5486f5ec5895b1865a92723024e364ed90d09f3def5380251a0523df50608baa"
       pullPolicy: IfNotPresent
 
     # Credentials are pulled from an existing secret (POSTGRES_USER / POSTGRES_PASSWORD keys).
