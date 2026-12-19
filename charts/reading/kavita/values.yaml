@@ -8,7 +8,7 @@ fullnameOverride: ""
 # Image configuration
 image:
   repository: lscr.io/linuxserver/kavita
-  tag: "0.9.1@sha256:34a50695f81be014ef905d54e16087cc27de270caf447d5be4e330e1394d9356"
+  tag: "0.9.2@sha256:c2850420c2a3ae627ba50f69cc44ba83838bce687f65c882497aba54f460bbc6"
   pullPolicy: IfNotPresent
 
 # LinuxServer container settings
