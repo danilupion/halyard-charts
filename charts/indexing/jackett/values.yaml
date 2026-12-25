@@ -3,7 +3,7 @@
 # Image configuration
 image:
   repository: linuxserver/jackett
-  tag: "0.25.212@sha256:469e20253ef0951977417342d32cf8c117ad47b3562cda744df38ce7df9cbe94"
+  tag: "0.25.242@sha256:7d685cbbafe9b8a65ebfb120916927b5bf103e90053bb29e5a04d78ac5753425"
   pullPolicy: IfNotPresent
 
 # LinuxServer container settings
