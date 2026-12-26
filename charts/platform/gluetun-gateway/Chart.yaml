@@ -2,7 +2,7 @@ apiVersion: v2
 name: gluetun-gateway
 description: Commercial VPN gateway (gluetun) exposing an HTTP proxy to the cluster
 type: application
-version: 1.0.0
+version: 1.0.1
 appVersion: "3.41.3"
 keywords:
   - gluetun

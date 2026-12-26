@@ -16,6 +16,12 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      # No cluster search domains: gluetun's own DNS stalls ~2s on each of them, so every
+      # proxied hostname took 6s to resolve. Gluetun replaces the nameserver on start.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 1.1.1.1
       containers:
         - name: gluetun
           {{- include "common.image" (dict "repository" .Values.image.repository "tag" .Values.image.tag "pullPolicy" .Values.image.pullPolicy "root" $) | nindent 10 }}
