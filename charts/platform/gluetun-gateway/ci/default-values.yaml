@@ -1,0 +1,7 @@
+# Values the chart requires, for CI linting and templating
+vpn:
+  provider: protonvpn
+  serverCountries:
+    - Netherlands
+wireguard:
+  existingSecret: gluetun-gateway-wireguard

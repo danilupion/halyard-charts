@@ -1,0 +1,20 @@
+apiVersion: v2
+name: gluetun-gateway
+description: Commercial VPN gateway (gluetun) exposing an HTTP proxy to the cluster
+type: application
+version: 1.0.0
+appVersion: "3.41.3"
+keywords:
+  - gluetun
+  - vpn
+  - wireguard
+  - proxy
+home: https://github.com/qdm12/gluetun
+sources:
+  - https://github.com/qdm12/gluetun
+maintainers:
+  - name: danilupion
+dependencies:
+  - name: common
+    version: 0.2.0
+    repository: file://../../common

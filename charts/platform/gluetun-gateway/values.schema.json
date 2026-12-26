@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "nameOverride": {
+      "type": "string",
+      "description": "Override chart name"
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "description": "Override full release name"
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "description": "Container image repository"
+        },
+        "tag": {
+          "type": "string",
+          "description": "Container image tag"
+        },
+        "pullPolicy": {
+          "type": "string",
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ],
+          "description": "Image pull policy"
+        }
+      },
+      "required": [
+        "repository",
+        "tag",
+        "pullPolicy"
+      ]
+    },
+    "httpProxy": {
+      "type": "object",
+      "description": "HTTP proxy configuration",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "HTTP proxy port"
+        }
+      },
+      "required": [
+        "port"
+      ]
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "ClusterIP",
+            "NodePort",
+            "LoadBalancer"
+          ],
+          "description": "Service type"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Service port"
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Service annotations"
+        }
+      },
+      "required": [
+        "type",
+        "port"
+      ]
+    },
+    "resources": {
+      "type": "object",
+      "description": "Resource limits and requests",
+      "properties": {
+        "requests": {
+          "type": "object",
+          "properties": {
+            "cpu": {
+              "type": "string"
+            },
+            "memory": {
+              "type": "string"
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "cpu": {
+              "type": "string"
+            },
+            "memory": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "nodeSelector": {
+      "type": "object",
+      "description": "Node selector"
+    },
+    "tolerations": {
+      "type": "array",
+      "description": "Tolerations"
+    },
+    "affinity": {
+      "type": "object",
+      "description": "Affinity rules"
+    },
+    "commonLabels": {
+      "type": "object",
+      "description": "Common labels to add to all resources"
+    },
+    "commonAnnotations": {
+      "type": "object",
+      "description": "Common annotations to add to all resources"
+    },
+    "vpn": {
+      "type": "object",
+      "description": "VPN configuration",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "description": "VPN provider name as gluetun spells it"
+        },
+        "serverCountries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Countries to pick a server from"
+        }
+      }
+    },
+    "wireguard": {
+      "type": "object",
+      "description": "WireGuard private key",
+      "properties": {
+        "existingSecret": {
+          "type": "string",
+          "description": "Existing secret containing the private key"
+        },
+        "existingSecretKey": {
+          "type": "string",
+          "description": "Key in the secret containing the private key"
+        }
+      }
+    }
+  },
+  "required": [
+    "image",
+    "vpn",
+    "wireguard",
+    "httpProxy",
+    "service"
+  ]
+}

@@ -1,0 +1,60 @@
+# Gluetun Gateway configuration
+# Connects to a commercial VPN over WireGuard and exposes an HTTP proxy to the cluster
+
+# Override names
+nameOverride: ""
+fullnameOverride: ""
+
+# Image configuration
+image:
+  repository: qmcgaw/gluetun
+  tag: "v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027"
+  pullPolicy: IfNotPresent
+
+# VPN configuration
+vpn:
+  # Provider name as gluetun spells it (e.g. protonvpn). Required
+  # See https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers
+  provider: ""
+
+  # Countries to pick a server from (e.g. Netherlands). Empty means any
+  serverCountries: []
+
+# WireGuard private key. Required: existing secret holding the key
+wireguard:
+  existingSecret: ""
+  existingSecretKey: "private-key"
+
+# HTTP proxy configuration (HTTPS goes through it with CONNECT)
+httpProxy:
+  port: 8888
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 8888
+  annotations: {}
+
+# Resource limits
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {}
+
+# Common labels to add to all resources
+commonLabels: {}
+
+# Common annotations to add to all resources
+commonAnnotations: {}
