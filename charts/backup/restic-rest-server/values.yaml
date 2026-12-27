@@ -109,7 +109,7 @@ prune:
   check:
     enabled: true
     readDataSubset: "5%"
-  # Optional heartbeat URL (a Secret key), fetched once every repository
+  # Optional heartbeat URL (a Secret key), sent a POST once every repository
   # succeeded
   heartbeat:
     existingSecret: ""

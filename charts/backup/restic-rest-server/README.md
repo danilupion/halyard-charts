@@ -1,8 +1,8 @@
 # restic-rest-server
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square)
 ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
-![AppVersion: 0.14.0](https://img.shields.io/badge/AppVersion-0.14.0-informational?style=flat-square)
+![AppVersion: 0.15.0](https://img.shields.io/badge/AppVersion-0.15.0-informational?style=flat-square)
 
 restic's rest-server, an append-only backup target, with an optional prune job
 
@@ -27,7 +27,8 @@ passwords. The transport is plain HTTP; use it over a private network or VPN.
 Because clients can't delete, retention runs here: a CronJob mounts the same folder and, for each listed
 repository, runs `restic forget --prune` (grouped by host, keeping one snapshot a day for 30 days and one a week
 for 90) and then `restic check`, re-reading 5% of the data. `startingDeadlineSeconds` lets a run missed while the
-node was off start when it is back. When every repository succeeds, it fetches an optional heartbeat URL.
+node was off start when it is back. When every repository succeeds, it sends a POST to an optional
+heartbeat URL.
 
 ## Requirements
 
@@ -76,4 +77,4 @@ prune:
 | `prune.passwordsSecret` | `""` | Secret with one restic password per repository |
 | `prune.forgetArgs` | 30 daily, 90 days weekly, by host | `restic forget` flags |
 | `prune.check.readDataSubset` | `5%` | Share of the data `restic check` re-reads; `""` checks the structure only |
-| `prune.heartbeat.existingSecret` | `""` | Secret holding a URL fetched after a fully successful run |
+| `prune.heartbeat.existingSecret` | `""` | Secret holding a URL that gets a POST after a fully successful run |

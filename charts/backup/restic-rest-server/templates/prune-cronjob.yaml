@@ -58,7 +58,7 @@ spec:
                   done
                   [ "$failed" -eq 0 ] || exit 1
                   if [ -n "${HEARTBEAT_URL:-}" ]; then
-                    wget -q -O /dev/null "$HEARTBEAT_URL"
+                    wget -q -O /dev/null --post-data="" "$HEARTBEAT_URL"
                   fi
               env:
                 {{- include "common.env" (dict "name" "TZ" "value" .Values.tz) | nindent 16 }}
