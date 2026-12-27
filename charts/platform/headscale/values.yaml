@@ -72,6 +72,9 @@ headscale:
     # See: https://headscale.net/stable/ref/acls/
     content: ""
 
+# 1, or 0 to stop the Headscale server for maintenance: the VPN's devices can't log in or find each other meanwhile
+replicaCount: 1
+
 # Image configuration
 image:
   repository: headscale/headscale
@@ -157,6 +160,9 @@ routeMonitor:
 # Subnet router configuration
 subnetRouter:
   enabled: false
+
+  # 1, or 0 to stop it
+  replicaCount: 1
 
   # Stable hostname for the subnet router (recommended)
   # Use this as the exit-node target from other nodes
@@ -258,6 +264,9 @@ commonAnnotations: {}
 # Headplane UI configuration
 ui:
   enabled: false
+
+  # 1, or 0 to stop it
+  replicaCount: 1
 
   # Mount the UI at /admin of the MAIN headscale ingress/route when the UI has
   # no exposure of its own. Disable when the UI is published elsewhere (e.g. an
