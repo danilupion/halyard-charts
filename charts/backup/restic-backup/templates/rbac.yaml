@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  {{- include "common.metadata" (dict "name" (include "common.fullname" .) "root" $) | nindent 2 }}
+automountServiceAccountToken: false
+{{- if .Values.sealingKeys.enabled }}
+{{- $name := printf "%s-sealing-keys" (include "common.fullname" .) }}
+---
+# Reads the Secrets of sealed-secrets' own namespace, and nothing else in the cluster
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  {{- include "common.metadata" (dict "name" $name "namespace" .Values.sealingKeys.namespace "root" $) | nindent 2 }}
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  {{- include "common.metadata" (dict "name" $name "namespace" .Values.sealingKeys.namespace "root" $) | nindent 2 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $name }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "common.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}

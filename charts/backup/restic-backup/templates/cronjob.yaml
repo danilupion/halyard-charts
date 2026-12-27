@@ -1,0 +1,226 @@
+{{- if not .Values.paths }}
+{{- fail "paths must list at least one host folder" }}
+{{- end }}
+{{- $keysFile := "/sealing-keys/sealed-secrets-keys.yaml" -}}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  {{- include "common.metadata" (dict "name" (include "common.fullname" .) "root" $) | nindent 2 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  timeZone: Etc/UTC
+  startingDeadlineSeconds: {{ .Values.startingDeadlineSeconds }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # The next hour's run is the retry
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ .Values.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "common.selectorLabels" (dict "root" $ "component" "backup") | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ include "common.fullname" . }}
+          # Only the container that exports the sealing keys gets a token
+          automountServiceAccountToken: false
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          {{- if or .Values.sealingKeys.enabled .Values.tailscale.enabled }}
+          initContainers:
+            {{- with .Values.sealingKeys }}
+            {{- if .enabled }}
+            - name: export-sealing-keys
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 65534
+                capabilities:
+                  drop: [ALL]
+              {{- include "common.image" (dict "repository" (printf "%s/%s" .image.registry .image.repository) "tag" .image.tag "pullPolicy" .image.pullPolicy "root" $) | nindent 14 }}
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  umask 077
+                  kubectl get secrets --namespace={{ .namespace }} \
+                    --selector=sealedsecrets.bitnami.com/sealed-secrets-key --output=yaml > {{ $keysFile }}
+                  echo "Sealing keys exported: $(grep -c 'tls.key:' {{ $keysFile }})"
+              env:
+                {{- include "common.env" (dict "name" "HOME" "value" "/tmp") | nindent 16 }}
+              volumeMounts:
+                - name: sealing-keys
+                  mountPath: /sealing-keys
+                - name: tmp
+                  mountPath: /tmp
+                  subPath: kubectl
+                - name: token
+                  mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                  readOnly: true
+            {{- end }}
+            {{- end }}
+            {{- with .Values.tailscale }}
+            {{- if .enabled }}
+            # A sidecar: it starts before restic, and doesn't keep the Job running once restic ends
+            - name: tailscale
+              restartPolicy: Always
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              {{- include "common.image" (dict "repository" (printf "%s/%s" .image.registry .image.repository) "tag" .image.tag "pullPolicy" .image.pullPolicy "root" $) | nindent 14 }}
+              env:
+                {{- include "common.envSecret" (dict "name" "TS_AUTHKEY" "secret" .authKeySecret.name "key" .authKeySecret.key) | nindent 16 }}
+                {{- include "common.env" (dict "name" "TS_HOSTNAME" "value" .hostname) | nindent 16 }}
+                {{- include "common.env" (dict "name" "TS_USERSPACE" "value" "true") | nindent 16 }}
+                {{- include "common.env" (dict "name" "TS_KUBE_SECRET" "value" "") | nindent 16 }}
+                {{- include "common.env" (dict "name" "TS_STATE_DIR" "value" "/run/tailscale") | nindent 16 }}
+                {{- include "common.env" (dict "name" "TS_SOCKET" "value" "/run/tailscale/tailscaled.sock") | nindent 16 }}
+                {{- include "common.env" (dict "name" "TS_OUTBOUND_HTTP_PROXY_LISTEN" "value" "127.0.0.1:1055") | nindent 16 }}
+                {{- with .loginServer }}
+                {{- include "common.env" (dict "name" "TS_EXTRA_ARGS" "value" (printf "--login-server=%s" .)) | nindent 16 }}
+                {{- end }}
+              # restic starts once the node has joined
+              startupProbe:
+                exec:
+                  command: [tailscale, --socket=/run/tailscale/tailscaled.sock, status, --peers=false]
+                periodSeconds: 2
+                timeoutSeconds: 5
+                failureThreshold: 60
+              volumeMounts:
+                - name: tailscale
+                  mountPath: /run/tailscale
+                - name: tmp
+                  mountPath: /tmp
+                  subPath: tailscale
+            {{- end }}
+            {{- end }}
+          {{- end }}
+          containers:
+            - name: restic
+              # Root, to read every owner's files, but with nothing else root can do
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsUser: 0
+                capabilities:
+                  drop: [ALL]
+                  add: [DAC_READ_SEARCH]
+              {{- include "common.image" (dict "repository" (printf "%s/%s" .Values.image.registry .Values.image.repository) "tag" .Values.image.tag "pullPolicy" .Values.image.pullPolicy "root" $) | nindent 14 }}
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  {{- .Files.Get "files/backup.sh" | trim | nindent 18 }}
+                - restic-backup
+                {{- range .Values.excludes }}
+                - {{ printf "--exclude=%s" . | quote }}
+                {{- end }}
+                {{- range .Values.paths }}
+                - {{ . | quote }}
+                {{- end }}
+                {{- if .Values.sealingKeys.enabled }}
+                - /sealing-keys
+                {{- end }}
+              env:
+                {{- include "common.env" (dict "name" "TZ" "value" "UTC") | nindent 16 }}
+                {{- include "common.env" (dict "name" "BACKUP_HOST" "value" (required "host is required" .Values.host)) | nindent 16 }}
+                {{- include "common.env" (dict "name" "RESTIC_REPOSITORY" "value" (required "repository.url is required" .Values.repository.url)) | nindent 16 }}
+                {{- include "common.envSecret" (dict "name" "RESTIC_PASSWORD" "secret" .Values.repository.passwordSecret.name "key" .Values.repository.passwordSecret.key) | nindent 16 }}
+                {{- with .Values.repository.rest }}
+                {{- if .username }}
+                {{- include "common.env" (dict "name" "RESTIC_REST_USERNAME" "value" .username) | nindent 16 }}
+                {{- include "common.envSecret" (dict "name" "RESTIC_REST_PASSWORD" "secret" .passwordSecret.name "key" .passwordSecret.key) | nindent 16 }}
+                {{- end }}
+                {{- end }}
+                {{- include "common.env" (dict "name" "RESTIC_CACHE_DIR" "value" "/tmp/cache") | nindent 16 }}
+                {{- include "common.env" (dict "name" "TMPDIR" "value" "/tmp") | nindent 16 }}
+                {{- include "common.env" (dict "name" "CONNECT_TIMEOUT" "value" .Values.repository.connectTimeout) | nindent 16 }}
+                {{- include "common.env" (dict "name" "DUMP_MARKERS" "value" (join " " .Values.catchUp.dumpMarkers)) | nindent 16 }}
+                {{- include "common.env" (dict "name" "MAX_AGE_HOURS" "value" .Values.catchUp.maxAgeHours) | nindent 16 }}
+                {{- include "common.env" (dict "name" "STALE_DUMPS_HOURS" "value" .Values.catchUp.staleDumpsHours) | nindent 16 }}
+                {{- include "common.env" (dict "name" "REQUIRED_FILES" "value" (ternary $keysFile "" .Values.sealingKeys.enabled)) | nindent 16 }}
+                {{- if .Values.tailscale.enabled }}
+                # In capitals, only restic reads it: the heartbeat's wget goes straight out
+                {{- include "common.env" (dict "name" "HTTP_PROXY" "value" "http://127.0.0.1:1055") | nindent 16 }}
+                {{- end }}
+                {{- with .Values.heartbeat }}
+                {{- if .existingSecret }}
+                {{- include "common.envSecret" (dict "name" "HEARTBEAT_URL" "secret" .existingSecret "key" .key) | nindent 16 }}
+                {{- end }}
+                {{- end }}
+              volumeMounts:
+                {{- range $i, $path := .Values.paths }}
+                - name: path-{{ $i }}
+                  mountPath: {{ $path | quote }}
+                  readOnly: true
+                {{- end }}
+                {{- if .Values.sealingKeys.enabled }}
+                - name: sealing-keys
+                  mountPath: /sealing-keys
+                  readOnly: true
+                {{- end }}
+                - name: tmp
+                  mountPath: /tmp
+                  subPath: restic
+              {{- with .Values.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+          volumes:
+            {{- range $i, $path := .Values.paths }}
+            - name: path-{{ $i }}
+              hostPath:
+                path: {{ $path | quote }}
+                type: Directory
+            {{- end }}
+            - name: tmp
+              emptyDir: {}
+            {{- if .Values.sealingKeys.enabled }}
+            # In memory: the keys never touch the node's disk
+            - name: sealing-keys
+              emptyDir:
+                medium: Memory
+            - name: token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: token
+                      expirationSeconds: 3600
+                  - configMap:
+                      name: kube-root-ca.crt
+                      items:
+                        - key: ca.crt
+                          path: ca.crt
+                  - downwardAPI:
+                      items:
+                        - path: namespace
+                          fieldRef:
+                            fieldPath: metadata.namespace
+            {{- end }}
+            {{- if .Values.tailscale.enabled }}
+            - name: tailscale
+              emptyDir:
+                medium: Memory
+            {{- end }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

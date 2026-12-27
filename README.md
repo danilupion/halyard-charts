@@ -32,6 +32,7 @@ Stateful data services for production use:
 
 Backup targets and jobs:
 
+- **[restic-backup](charts/backup/restic-backup)** - an hourly job that copies host folders to a restic repository when there is something new
 - **[restic-rest-server](charts/backup/restic-rest-server)** - restic's rest-server (append-only, one private repository per user) with a prune and check job
 
 ### Application Charts (`charts/apps/`)

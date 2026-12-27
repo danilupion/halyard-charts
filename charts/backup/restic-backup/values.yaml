@@ -1,0 +1,104 @@
+# Common labels/annotations applied to all resources
+commonLabels: {}
+commonAnnotations: {}
+
+# Override the name of the chart
+nameOverride: ""
+
+# Override the full name of the resources
+fullnameOverride: ""
+
+# restic container image
+image:
+  registry: docker.io
+  repository: restic/restic
+  tag: "0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a"
+  pullPolicy: IfNotPresent
+
+# Image pull secrets for private registries
+imagePullSecrets: []
+
+# Every run checks whether there is something new to copy, and most find
+# nothing: so a server that was off gets its copy within the hour of its return
+schedule: "20 * * * *"
+startingDeadlineSeconds: 1800
+# Long enough for a first copy; an interrupted one goes on from where it was
+activeDeadlineSeconds: 21600
+
+# The name the snapshots carry, always the same (required): restic needs it to
+# find the previous snapshot, and `forget --group-by host` to delete old ones
+host: ""
+
+repository:
+  # restic's repository URL (required), without credentials,
+  # e.g. rest:http://192.168.0.10:8000/cerebro/
+  url: ""
+  # Secret with the repository's own password (required)
+  passwordSecret:
+    name: ""
+    key: password
+  # rest-server user, and the Secret with its password; for rest: URLs
+  rest:
+    username: ""
+    passwordSecret:
+      name: ""
+      key: password
+  # Seconds before a server that doesn't answer counts as off
+  connectTimeout: 60
+
+# Host folders to copy (required), mounted read-only at the same path, so a
+# snapshot's paths are the host's
+paths: []
+# restic exclude patterns; one that starts with / is matched from the root
+excludes: []
+
+# When to take a snapshot
+catchUp:
+  # Files the database dump jobs touch when a night's dumps are complete. A
+  # snapshot is taken once all of them are newer than the last one, and the job
+  # fails if one didn't make it into the snapshot
+  dumpMarkers: []
+  # Also when the last snapshot is this old: the only rule without dumps
+  maxAgeHours: 26
+  # With older dumps than this, the snapshot is taken but the job fails
+  staleDumpsHours: 26
+
+# Exports sealed-secrets' private keys into every snapshot: without them, no
+# SealedSecret in Git can be opened on a new cluster
+sealingKeys:
+  enabled: false
+  namespace: sealed-secrets
+  image:
+    registry: docker.io
+    # The official kubectl image has no shell to write a file with
+    repository: alpine/kubectl
+    tag: "1.36.4@sha256:a2cd8ee034cbe04d651e565b3373299b31921de5c2af86490559e21b3e197808"
+    pullPolicy: IfNotPresent
+
+# A Tailscale sidecar, for a server that is only on a tailnet: restic reaches it
+# through the sidecar's HTTP proxy, and the node leaves when the job ends
+tailscale:
+  enabled: false
+  image:
+    registry: docker.io
+    repository: tailscale/tailscale
+    tag: "v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45"
+    pullPolicy: IfNotPresent
+  # Control server, for Headscale (empty: Tailscale's own)
+  loginServer: ""
+  hostname: restic-backup
+  # Secret with a pre-auth key: reusable, ephemeral and tagged
+  authKeySecret:
+    name: ""
+    key: auth-key
+
+# Optional heartbeat URL (a Secret key), sent a POST after each good snapshot
+heartbeat:
+  existingSecret: ""
+  key: url
+
+resources: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

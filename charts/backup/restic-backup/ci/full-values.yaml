@@ -1,0 +1,27 @@
+host: ci
+repository:
+  url: rest:http://192.0.2.1:8000/ci/
+  passwordSecret:
+    name: ci-repository
+  rest:
+    username: ci
+    passwordSecret:
+      name: ci-rest
+paths:
+  - /srv/data
+  - /srv/more data
+excludes:
+  - /srv/data/postgresql/live
+  - "*.partial"
+catchUp:
+  dumpMarkers:
+    - /srv/data/postgresql/backups/done
+sealingKeys:
+  enabled: true
+tailscale:
+  enabled: true
+  loginServer: https://headscale.example.com
+  authKeySecret:
+    name: ci-tailscale
+heartbeat:
+  existingSecret: ci-heartbeat

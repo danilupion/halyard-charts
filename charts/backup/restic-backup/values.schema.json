@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "image": {
+      "type": "object",
+      "properties": {
+        "registry": { "type": "string", "description": "Container image registry" },
+        "repository": { "type": "string", "description": "Container image repository" },
+        "tag": { "type": "string", "description": "Container image tag, optionally with @sha256 digest" },
+        "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+      },
+      "required": ["registry", "repository", "tag", "pullPolicy"]
+    },
+    "secretKey": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Secret name" },
+        "key": { "type": "string", "minLength": 1 }
+      },
+      "required": ["name", "key"]
+    },
+    "absolutePath": { "type": "string", "pattern": "^/." },
+    "unspacedPath": { "type": "string", "pattern": "^/[^\\s*?\\[]+$" }
+  },
+  "type": "object",
+  "properties": {
+    "image": { "$ref": "#/definitions/image" },
+    "schedule": { "type": "string", "description": "Cron schedule, in UTC" },
+    "startingDeadlineSeconds": { "type": "integer", "minimum": 1 },
+    "activeDeadlineSeconds": { "type": "integer", "minimum": 1 },
+    "host": { "type": "string", "description": "The fixed name the snapshots carry (required)" },
+    "repository": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "restic repository URL, without credentials (required)",
+          "not": { "pattern": "://[^/]*@" }
+        },
+        "passwordSecret": { "$ref": "#/definitions/secretKey" },
+        "rest": {
+          "type": "object",
+          "properties": {
+            "username": { "type": "string" },
+            "passwordSecret": { "$ref": "#/definitions/secretKey" }
+          },
+          "required": ["username", "passwordSecret"]
+        },
+        "connectTimeout": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["url", "passwordSecret", "rest", "connectTimeout"]
+    },
+    "paths": { "type": "array", "items": { "$ref": "#/definitions/absolutePath" }, "uniqueItems": true },
+    "excludes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "catchUp": {
+      "type": "object",
+      "properties": {
+        "dumpMarkers": { "type": "array", "items": { "$ref": "#/definitions/unspacedPath" } },
+        "maxAgeHours": { "type": "integer", "minimum": 1 },
+        "staleDumpsHours": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["dumpMarkers", "maxAgeHours", "staleDumpsHours"]
+    },
+    "sealingKeys": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "namespace": { "type": "string", "minLength": 1 },
+        "image": { "$ref": "#/definitions/image" }
+      },
+      "required": ["enabled", "namespace", "image"]
+    },
+    "tailscale": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "image": { "$ref": "#/definitions/image" },
+        "loginServer": { "type": "string" },
+        "hostname": { "type": "string", "minLength": 1 },
+        "authKeySecret": { "$ref": "#/definitions/secretKey" }
+      },
+      "required": ["enabled", "image", "hostname", "authKeySecret"]
+    },
+    "heartbeat": {
+      "type": "object",
+      "properties": {
+        "existingSecret": { "type": "string" },
+        "key": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "required": ["image", "schedule", "host", "repository", "paths", "excludes", "catchUp", "sealingKeys", "tailscale"]
+}
