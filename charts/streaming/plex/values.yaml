@@ -56,6 +56,9 @@ libraries: []
 # Resource limits
 resources: {}
 
+# 1, or 0 to stop the app (for maintenance, or before archiving it)
+replicaCount: 1
+
 # Deployment strategy - Recreate recommended for media servers
 strategy:
   type: Recreate

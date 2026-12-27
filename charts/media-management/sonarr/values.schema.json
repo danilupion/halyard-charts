@@ -193,6 +193,12 @@
       "type": "object",
       "description": "Container resource limits and requests"
     },
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Number of replicas (0 for maintenance, 1 for normal operation)"
+    },
     "strategy": {
       "type": "object",
       "properties": {

@@ -2,7 +2,7 @@ apiVersion: v2
 name: prowlarr
 description: Prowlarr - Indexer manager/proxy for PVR applications
 type: application
-version: 1.0.0
+version: 1.1.0
 appVersion: "2.3.0"
 
 dependencies:
