@@ -105,6 +105,9 @@ prune:
     - --group-by=host
     - --keep-within-daily=30d
     - --keep-within-weekly=90d
+  # Other flags for some repositories, in place of all of forgetArgs, e.g.
+  # cerebro: [--group-by=host, --keep-within-daily=7d, --keep-within-weekly=30d]
+  repositoryForgetArgs: {}
   # How long to wait for a backup in progress to release its lock
   retryLock: 1h
   # restic check after pruning; readDataSubset also re-reads that share of
