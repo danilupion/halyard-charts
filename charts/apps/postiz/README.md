@@ -25,6 +25,13 @@ so both processes share the same UID and `/uploads/` is readable end-to-end.
 
 ## Troubleshooting
 
+### The UI answers 500 after a node reboot
+
+The backend gives up when PostgreSQL can't be reached as it boots, but its process stays alive, so pm2 doesn't restart
+it. Since chart 1.2.0 `startupProbe` and `livenessProbe` ask the backend too, and restart the container: about 5 minutes
+after a boot that failed, 2 minutes after a backend that stops answering. Its own error is only in
+`/root/.pm2/logs/backend-error.log` inside the pod, not in `kubectl logs`.
+
 ### Posts stay scheduled forever and never publish
 
 **Symptom**: A post in the Postiz calendar sits as "scheduled" (purple) past

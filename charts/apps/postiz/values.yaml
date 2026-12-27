@@ -97,29 +97,48 @@ postiz:
   podSecurityContext: {}
   securityContext: {}
 
-  # Startup + liveness watch the orchestrator (Temporal worker), not the UI.
+  # Startup + liveness watch both processes behind the UI, because pm2 reports
+  # either one online even when it never started working.
+  #
+  # The backend (port 3000) gives up when PostgreSQL can't be reached as it
+  # boots (a node reboot starts them together), but its process stays alive:
+  # the UI then answers 500 until something restarts it. Its / doesn't touch
+  # the database, so an outage later on doesn't restart the pod.
+  #
+  # The orchestrator is the Temporal worker.
   # Its /health/status (port 3002) only listens once the workers finished
   # booting and returns 500 when Temporal is unreachable (10s internal
   # timeout). Without this, an orchestrator that boots while Temporal is still
   # recovering (node reboot, upgrade, Temporal restart) hangs forever while
   # pm2 reports it online, and scheduled posts silently never publish.
-  # Startup: up to 5 min to boot, then the pod is restarted.
+  # Startup: up to 5 min to boot, then the container is restarted.
   startupProbe:
-    httpGet:
-      path: /health/status
-      port: orchestrator
+    exec:
+      # node, because the image has no curl or wget
+      command: &processesAnswer
+        - node
+        - -e
+        - |
+          Promise.all(process.argv.slice(1).map(async (url) => {
+            const answer = await fetch(url, { signal: AbortSignal.timeout(11000) });
+            if (!answer.ok) throw new Error(`${url} answered ${answer.status}`);
+          })).then(() => process.exit(0), (error) => {
+            console.error(String(error.cause ?? error));
+            process.exit(1);
+          });
+        - http://127.0.0.1:3002/health/status
+        - http://127.0.0.1:3000/
     periodSeconds: 10
-    timeoutSeconds: 12
+    timeoutSeconds: 15
     failureThreshold: 30
 
-  # Liveness: ~2 min without a reachable Temporal restarts the pod so the
-  # workers reconnect fresh. The UI is covered by readinessProbe only.
+  # Liveness: ~2 min without the backend, or without a reachable Temporal,
+  # restarts the container so that both start fresh.
   livenessProbe:
-    httpGet:
-      path: /health/status
-      port: orchestrator
+    exec:
+      command: *processesAnswer
     periodSeconds: 30
-    timeoutSeconds: 12
+    timeoutSeconds: 15
     failureThreshold: 4
 
   readinessProbe:
