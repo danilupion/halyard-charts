@@ -12,6 +12,12 @@
       },
       "required": ["registry", "repository", "tag", "pullPolicy"]
     },
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Number of replicas (0 for maintenance, 1 for normal operation)"
+    },
     "tz": { "type": "string", "description": "Timezone (e.g., Europe/Madrid)" },
     "restServer": {
       "type": "object",

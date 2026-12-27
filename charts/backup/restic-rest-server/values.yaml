@@ -18,6 +18,9 @@ image:
 # Image pull secrets for private registries
 imagePullSecrets: []
 
+# 1, or 0 to stop the server for maintenance, such as unplugging its disk. The prune job runs all the same
+replicaCount: 1
+
 # Timezone (also the prune job's schedule)
 tz: "Europe/Madrid"
 

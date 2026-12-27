@@ -7,7 +7,7 @@ kind: Deployment
 metadata:
   {{- include "common.metadata" (dict "name" (include "common.fullname" .) "root" $) | nindent 2 }}
 spec:
-  replicas: 1
+  replicas: {{ .Values.replicaCount }}
   # One server per folder, never two during a rollout
   strategy:
     type: Recreate

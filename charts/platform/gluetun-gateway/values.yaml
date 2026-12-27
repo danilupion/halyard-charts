@@ -5,6 +5,9 @@
 nameOverride: ""
 fullnameOverride: ""
 
+# 1, or 0 to stop the gateway for maintenance
+replicaCount: 1
+
 # Image configuration
 image:
   repository: qmcgaw/gluetun

@@ -4,7 +4,7 @@ metadata:
   {{- include "common.metadata" (dict "name" (include "common.fullname" .) "root" $) | nindent 2 }}
 spec:
   serviceName: {{ include "common.fullname" . }}-headless
-  replicas: 1
+  replicas: {{ .Values.primary.replicaCount }}
   {{- with .Values.primary.updateStrategy }}
   updateStrategy:
     {{- toYaml . | nindent 4 }}
