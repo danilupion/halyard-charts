@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/component: clickhouse
 spec:
   serviceName: {{ include "common.fullname" . }}-clickhouse
-  replicas: 1
+  replicas: {{ .Values.clickhouse.replicaCount }}
   selector:
     matchLabels:
       {{- include "common.selectorLabels" (dict "root" . "component" "clickhouse") | nindent 6 }}

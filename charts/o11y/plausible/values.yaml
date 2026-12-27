@@ -174,6 +174,8 @@ externalPostgresql:
 # Used for analytics events data
 clickhouse:
   enabled: true
+  # 1, or 0 to stop it. To stop the whole app, set the top-level replicaCount to 0 too
+  replicaCount: 1
   # Official ClickHouse image (receives regular security updates)
   image:
     repository: clickhouse/clickhouse-server

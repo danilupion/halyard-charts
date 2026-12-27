@@ -167,6 +167,9 @@ workerWatchdog:
 temporal:
   enabled: true
 
+  # 1, or 0 to stop all of Temporal. To stop the whole app, set postiz.replicaCount to 0 too
+  replicaCount: 1
+
   # busybox for the fix-permissions init containers of the Temporal PostgreSQL and Elasticsearch
   initImage:
     registry: docker.io
