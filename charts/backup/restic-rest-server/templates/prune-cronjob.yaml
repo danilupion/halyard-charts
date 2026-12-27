@@ -3,6 +3,11 @@
 {{- if not $prune.repositories }}
 {{- fail "prune.repositories must list at least one repository" }}
 {{- end }}
+{{- range $name, $_ := $prune.repositoryForgetArgs }}
+{{- if not (has $name $prune.repositories) }}
+{{- fail (printf "prune.repositoryForgetArgs names %s, which isn't in prune.repositories" $name) }}
+{{- end }}
+{{- end }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -48,7 +53,13 @@ spec:
                   for repo in {{ range $prune.repositories }}{{ . | quote }} {{ end }}; do
                     echo "== $repo"
                     export RESTIC_REPOSITORY="/data/$repo" RESTIC_PASSWORD_FILE="/passwords/$repo"
-                    if ! restic forget --prune --retry-lock={{ $prune.retryLock }} {{ join " " $prune.forgetArgs }}; then
+                    case $repo in
+                    {{- range $name, $args := $prune.repositoryForgetArgs }}
+                      {{ $name }}) set -- {{ join " " $args }} ;;
+                    {{- end }}
+                      *) set -- {{ join " " $prune.forgetArgs }} ;;
+                    esac
+                    if ! restic forget --prune --retry-lock={{ $prune.retryLock }} "$@"; then
                       failed=1
                       continue
                     fi

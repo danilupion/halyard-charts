@@ -2,7 +2,7 @@ apiVersion: v2
 name: restic-rest-server
 description: restic's rest-server, an append-only backup target, with an optional prune job
 type: application
-version: 0.2.0
+version: 0.3.0
 appVersion: "0.15.0"
 keywords:
   - restic

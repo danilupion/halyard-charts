@@ -11,5 +11,7 @@ prune:
     - cerebro
     - danilupion-com
   passwordsSecret: ci-passwords
+  repositoryForgetArgs:
+    cerebro: [--group-by=host, --keep-within-daily=7d, --keep-within-weekly=30d]
   heartbeat:
     existingSecret: ci-heartbeat
