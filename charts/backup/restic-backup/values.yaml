@@ -72,7 +72,7 @@ sealingKeys:
     registry: docker.io
     # The official kubectl image has no shell to write a file with
     repository: alpine/kubectl
-    tag: "1.36.4@sha256:a2cd8ee034cbe04d651e565b3373299b31921de5c2af86490559e21b3e197808"
+    tag: "1.37.4@sha256:136244cac5bf940974aaf48ff41e9a97337d1c48414609a0bdabad914f483fba"
     pullPolicy: IfNotPresent
 
 # A Tailscale sidecar, for a server that is only on a tailnet: restic reaches it
