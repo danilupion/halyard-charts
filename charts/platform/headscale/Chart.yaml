@@ -2,7 +2,7 @@ apiVersion: v2
 name: headscale
 description: Headscale - self-hosted Tailscale control server
 type: application
-version: 2.0.0
+version: 2.1.0
 appVersion: 0.29.1
 keywords:
   - headscale

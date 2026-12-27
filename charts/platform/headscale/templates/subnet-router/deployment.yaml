@@ -4,7 +4,7 @@ kind: Deployment
 metadata:
   {{- include "common.metadata" (dict "name" (printf "%s-subnet-router" (include "common.fullname" .)) "root" $) | nindent 2 }}
 spec:
-  replicas: 1
+  replicas: {{ .Values.subnetRouter.replicaCount }}
   strategy:
     type: Recreate
   selector:
