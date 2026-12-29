@@ -52,6 +52,7 @@
     },
     "paths": { "type": "array", "items": { "$ref": "#/definitions/absolutePath" }, "uniqueItems": true },
     "excludes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "copyFirst": { "type": "boolean", "description": "Take the snapshot from a copy, for Docker Desktop" },
     "catchUp": {
       "type": "object",
       "properties": {
@@ -89,5 +90,5 @@
       }
     }
   },
-  "required": ["image", "schedule", "host", "repository", "paths", "excludes", "catchUp", "sealingKeys", "tailscale"]
+  "required": ["image", "schedule", "host", "repository", "paths", "excludes", "copyFirst", "catchUp", "sealingKeys", "tailscale"]
 }

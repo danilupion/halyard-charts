@@ -1,6 +1,6 @@
 # restic-backup
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square)
 ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 ![AppVersion: 0.20.0](https://img.shields.io/badge/AppVersion-0.20.0-informational?style=flat-square)
 
@@ -38,6 +38,13 @@ With `tailscale.enabled`, a sidecar joins a tailnet for as long as the job runs,
 its HTTP proxy. It needs no privileges (userspace networking). Use a pre-auth key that is reusable, ephemeral and
 tagged, and give the tag access to the backup server's port and nothing else.
 
+### Docker Desktop
+
+There, restic can't read the Mac's folders: it asks Linux not to update each file's read time, and Docker Desktop's file
+sharing then answers every read with an input/output error. With `copyFirst`, a run that has something to copy first
+copies the folders to a scratch volume inside the cluster, and takes the snapshot from there, with the same paths. The
+copy is deleted when the run ends.
+
 ## Requirements
 
 | Repository          | Name   | Version |
@@ -71,6 +78,7 @@ prune job.
 | `host` | `""` | The fixed name the snapshots carry (required) |
 | `paths` | `[]` | Host folders to copy (required); snapshots keep their paths |
 | `excludes` | `[]` | restic exclude patterns |
+| `copyFirst` | `false` | Take the snapshot from a copy in a scratch volume, for Docker Desktop |
 | `repository.url` | `""` | restic repository URL, without credentials (required) |
 | `repository.passwordSecret` | `""`, `password` | Secret and key of the repository's password (required) |
 | `repository.rest` | `""` | rest-server user, and the Secret and key of its password |
