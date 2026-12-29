@@ -1,0 +1,15 @@
+host: ci
+repository:
+  url: rest:http://192.0.2.1:8000/ci/
+  passwordSecret:
+    name: ci-repository
+paths:
+  - /srv/data
+  - /srv/more data
+excludes:
+  - /srv/data/postgresql/live
+  - "*.partial"
+copyFirst: true
+catchUp:
+  dumpMarkers:
+    - /srv/data/postgresql/backups/done

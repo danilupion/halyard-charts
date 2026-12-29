@@ -37,7 +37,7 @@ last=$(echo "$snapshots" | jq '[.[].time | select(endswith("Z")) | sub("\\.[0-9]
 now=$(date +%s)
 dumped=$now
 for marker in $DUMP_MARKERS; do
-  at=$(stat -c %Y "$marker" 2>/dev/null) || { echo "No dumps yet: $marker is missing" >&2; at=0; }
+  at=$(stat -c %Y "$COPY_FROM$marker" 2>/dev/null) || { echo "No dumps yet: $marker is missing" >&2; at=0; }
   [ "$at" -lt "$dumped" ] && dumped=$at
 done
 
@@ -48,6 +48,32 @@ elif [ $((now - last)) -ge $((MAX_AGE_HOURS * 3600)) ]; then
 else
   echo "Nothing to do: the last snapshot is $(hours $((now - last))) hours old"
   exit 0
+fi
+
+# With copyFirst the host's folders are under $COPY_FROM, and a scratch volume is where restic looks for them. It takes
+# restic's arguments; an exclude that tar doesn't understand only means that restic leaves the file out later.
+copy() {
+  for arg in "$@"; do
+    shift
+    case $arg in
+      --exclude=/*) set -- "$@" "--exclude=${arg#--exclude=/}" ;;
+      --exclude=*) set -- "$@" "$arg" ;;
+      *) [ ! -e "$COPY_FROM$arg" ] || set -- "$@" "${arg#/}" ;;
+    esac
+  done
+  # A file that vanishes meanwhile is routine here too; a copy that can't be written isn't
+  { tar -c -C "$COPY_FROM" "$@" || echo "Some files couldn't be copied" >&2; } | tar -x -o -C /
+}
+# The pod outlives the run, and its scratch volume with it
+empty() {
+  for arg in "$@"; do
+    [ ! -e "$COPY_FROM$arg" ] || find "$arg" -mindepth 1 -delete
+  done
+}
+if [ -n "$COPY_FROM" ]; then
+  trap 'empty "$@"' EXIT
+  echo "Copying the folders to the scratch volume"
+  copy "$@" || { echo "The copy failed" >&2; exit 1; }
 fi
 
 # Exit 3: a file couldn't be read, routine when one vanishes meanwhile, and the snapshot is taken.

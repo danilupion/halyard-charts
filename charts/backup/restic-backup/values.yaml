@@ -51,6 +51,12 @@ repository:
 paths: []
 # restic exclude patterns; one that starts with / is matched from the root
 excludes: []
+# Copy the folders to a scratch volume when there is something new, and take the
+# snapshot from there. For Docker Desktop: restic asks Linux not to update a
+# file's read time, and there every read of a Mac's folder then fails with an
+# input/output error. Needs room for everything not excluded, for as long as
+# the job runs. The snapshot has the same paths, but every file is root's.
+copyFirst: false
 
 # When to take a snapshot
 catchUp:

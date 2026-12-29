@@ -2,7 +2,7 @@ apiVersion: v2
 name: restic-backup
 description: An hourly job that copies host folders to a restic repository when there is something new to copy
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: "0.20.0"
 keywords:
   - restic

@@ -2,6 +2,7 @@
 {{- fail "paths must list at least one host folder" }}
 {{- end }}
 {{- $keysFile := "/sealing-keys/sealed-secrets-keys.yaml" -}}
+{{- $copyFrom := ternary "/host" "" .Values.copyFirst -}}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -145,6 +146,7 @@ spec:
                 {{- include "common.env" (dict "name" "RESTIC_CACHE_DIR" "value" "/tmp/cache") | nindent 16 }}
                 {{- include "common.env" (dict "name" "TMPDIR" "value" "/tmp") | nindent 16 }}
                 {{- include "common.env" (dict "name" "CONNECT_TIMEOUT" "value" .Values.repository.connectTimeout) | nindent 16 }}
+                {{- include "common.env" (dict "name" "COPY_FROM" "value" $copyFrom) | nindent 16 }}
                 {{- include "common.env" (dict "name" "DUMP_MARKERS" "value" (join " " .Values.catchUp.dumpMarkers)) | nindent 16 }}
                 {{- include "common.env" (dict "name" "MAX_AGE_HOURS" "value" .Values.catchUp.maxAgeHours) | nindent 16 }}
                 {{- include "common.env" (dict "name" "STALE_DUMPS_HOURS" "value" .Values.catchUp.staleDumpsHours) | nindent 16 }}
@@ -161,8 +163,13 @@ spec:
               volumeMounts:
                 {{- range $i, $path := .Values.paths }}
                 - name: path-{{ $i }}
-                  mountPath: {{ $path | quote }}
+                  mountPath: {{ printf "%s%s" $copyFrom $path | quote }}
                   readOnly: true
+                {{- if $copyFrom }}
+                - name: copy
+                  mountPath: {{ $path | quote }}
+                  subPath: path-{{ $i }}
+                {{- end }}
                 {{- end }}
                 {{- if .Values.sealingKeys.enabled }}
                 - name: sealing-keys
@@ -185,6 +192,10 @@ spec:
             {{- end }}
             - name: tmp
               emptyDir: {}
+            {{- if $copyFrom }}
+            - name: copy
+              emptyDir: {}
+            {{- end }}
             {{- if .Values.sealingKeys.enabled }}
             # In memory: the keys never touch the node's disk
             - name: sealing-keys
