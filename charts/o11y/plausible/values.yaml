@@ -179,7 +179,7 @@ clickhouse:
   # Official ClickHouse image (receives regular security updates)
   image:
     repository: clickhouse/clickhouse-server
-    tag: "26.10-alpine@sha256:06e925b79456a99060b67b843d428f96636c60614cb9591bb9bcef699edb74ad"
+    tag: "26.10-alpine@sha256:5e421c5dc1b9f6bcf83f31ad6ba867a3ee2f96bb38eab89bafe13b557d9935b7"
     pullPolicy: IfNotPresent
   # Database name for Plausible events
   database: plausible_events
