@@ -152,7 +152,7 @@ Runs on changes to `charts/**`:
 
 ### chart-tag.yml (After Main CI)
 
-Triggers after successful CI on main:
+Triggers after the successful CI of a push to main (never of a pull request):
 1. Detects changed `Chart.yaml` files
 2. Extracts name and version using yq
 3. Creates and pushes git tags: `{name}-v{version}`
