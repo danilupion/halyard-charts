@@ -12,7 +12,6 @@ This is a **Helm chart monorepo** designed for GitOps workflows with Argo CD and
 charts/
 ├── common/              # Library chart with shared Helm template helpers
 ├── apps/                # Application workloads
-│   ├── calcom/
 │   ├── linkwarden/
 │   ├── miniflux/
 │   ├── owncast/
@@ -46,7 +45,7 @@ Reference helpers in templates with `{{ include "common.labels" . }}`
 - **Location**: All charts live under `charts/` subdirectories
 - **Categories**:
   - `common/` - Library chart with shared helpers
-  - `apps/` - Application workloads (Cal.com, Miniflux, Owncast, Postiz, etc.)
+  - `apps/` - Application workloads (Linkwarden, Miniflux, Owncast, Postiz, etc.)
   - `ci-cd/` - CI/CD tools and automation (Actions runners, build tools)
   - `infra/` - Infrastructure configuration (MetalLB, cert-manager, ingress)
 - **Structure**: Each chart contains:

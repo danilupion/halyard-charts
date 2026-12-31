@@ -39,7 +39,6 @@ Backup targets and jobs:
 
 Application deployments ready for production use:
 
-- **[calcom](charts/apps/calcom)** - Cal.com, the open-source Calendly alternative (scheduling infrastructure)
 - **[linkwarden](charts/apps/linkwarden)** - Self-hosted collaborative bookmark manager
 - **[miniflux](charts/apps/miniflux)** - Minimalist and opinionated feed reader
 - **[owncast](charts/apps/owncast)** - Self-hosted live video and web chat server
