@@ -11,7 +11,7 @@ fullnameOverride: ""
 # Renovate (docker datasource, digest pinning) tracks the `latest` digest.
 image:
   repository: ghcr.io/calibrain/calibre-web-automated-book-downloader
-  tag: "v1.9.1@sha256:6dfa08d02fa72876f3420d39ab482dbe9613a09998d00048dd9ae26b5a297267"
+  tag: "v1.9.2@sha256:c6f900b9170754a5c50abca3ef33c0ba5cf08378640ac7daa6e9bc66719b3f91"
   pullPolicy: IfNotPresent
 
 # LinuxServer-style container settings (PUID/PGID/TZ supported)
