@@ -42,7 +42,8 @@ jobs:
       - name: Detect changed Chart.yaml files
         id: changed
         run: |
-          files=$(git diff --name-only HEAD^ HEAD | grep 'charts/.*/.*/Chart.yaml' || true)
+          # --diff-filter=d leaves out deleted files: a removed chart has no version to tag.
+          files=$(git diff --name-only --diff-filter=d HEAD^ HEAD | grep 'charts/.*/.*/Chart.yaml' || true)
           if [ -n "$files" ]; then
             {
               echo "files<<EOF"
